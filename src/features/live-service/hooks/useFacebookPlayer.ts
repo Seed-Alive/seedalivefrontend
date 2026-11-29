@@ -30,6 +30,7 @@ export function useFacebookPlayer({
 }: LivePlayerOptions): LivePlayer {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
+  const [isMuted, setIsMuted] = useState(muted);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -57,7 +58,7 @@ export function useFacebookPlayer({
     setError(null);
 
     const frame = document.createElement('iframe');
-    frame.src = embedSrc(videoId, width, autoplay, muted);
+    frame.src = embedSrc(videoId, width, autoplay, isMuted);
     frame.title = 'Live service';
     frame.allow = ALLOW;
     frame.allowFullscreen = true;
@@ -71,7 +72,11 @@ export function useFacebookPlayer({
     return () => {
       host.replaceChildren();
     };
-  }, [videoId, width, autoplay, muted]);
+  }, [videoId, width, autoplay, isMuted]);
+
+  // Facebook's plugin takes its sound setting from the address, so turning sound
+  // on means loading the player again, which a live stream rejoins at the live edge.
+  const toggleMuted = useCallback(() => setIsMuted((current) => !current), []);
 
   const noop = useCallback(() => {}, []);
 
@@ -79,10 +84,10 @@ export function useFacebookPlayer({
     containerRef,
     ready,
     playing: ready,
-    muted,
+    muted: isMuted,
     error,
     play: noop,
     pause: noop,
-    toggleMuted: noop,
+    toggleMuted,
   };
 }

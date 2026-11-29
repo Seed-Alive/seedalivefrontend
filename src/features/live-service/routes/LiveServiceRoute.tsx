@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BookOpen, ChevronLeft, History, Menu, Radio, Share2, SquarePen, UserPlus,
-  HeartHandshake, Headphones,
+  HeartHandshake, Headphones, VolumeX,
 } from 'lucide-react';
 import {
   Badge, Card, Chip, IconButton, ListRow, Screen, SectionHeader, Text,
@@ -88,6 +88,20 @@ export default function LiveServiceRoute() {
                 No stream is linked to this service yet
               </Text>
             </div>
+          )}
+
+          {/* A stream may only start on its own while silent, so offer the sound back. */}
+          {videoId && player.muted && (
+            <button
+              type="button"
+              onClick={player.toggleMuted}
+              className="absolute left-3 bottom-3 flex items-center gap-2 px-3 py-2 rounded-full bg-grey-950/70 text-grey-50"
+            >
+              <VolumeX size={16} aria-hidden />
+              <Text variant="label-small-13" as="span">
+                Tap for sound
+              </Text>
+            </button>
           )}
         </div>
 
