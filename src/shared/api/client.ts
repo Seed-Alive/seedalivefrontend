@@ -26,13 +26,19 @@ export function setToken(next: string | null): void {
   token = next;
 }
 
-interface Envelope<T> {
-  data: T;
-  meta?: Record<string, unknown>;
+export interface PageMeta {
+  count: number;
+  nextCursor?: string;
+  total?: number;
 }
 
-// Sends one request and returns just the data the API wrapped up.
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+export interface Envelope<T> {
+  data: T;
+  meta?: PageMeta;
+}
+
+// Sends one request and returns the whole reply, paging details included.
+export async function apiEnvelope<T>(path: string, init?: RequestInit): Promise<Envelope<T>> {
   const headers = new Headers(init?.headers);
   headers.set('Accept', 'application/json');
   if (init?.body) headers.set('Content-Type', 'application/json');
@@ -40,7 +46,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
   const res = await fetch(`${BASE}${path}`, { ...init, headers });
 
-  if (res.status === 204) return undefined as T;
+  if (res.status === 204) return { data: undefined as T };
 
   const body: unknown = await res.json().catch(() => null);
 
@@ -49,5 +55,10 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, error ?? { code: 'unknown', message: res.statusText });
   }
 
-  return (body as Envelope<T>).data;
+  return body as Envelope<T>;
+}
+
+// Sends one request and returns just the data the API wrapped up.
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await apiEnvelope<T>(path, init)).data;
 }
